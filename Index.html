@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mentor Platform</title>
+<style>
+/* ASL STIL (O'ZGARMAGAN) */
+body {
+    margin: 0;
+    font-family: system-ui;
+    background: #f5f7ff;
+    transition: background 0.3s, color 0.3s;
+}
+
+/* Dark mode */
+body.dark-mode {
+    background: #1a1a2e;
+    color: #fff;
+}
+
+body.dark-mode header {
+    background: #16213e;
+    box-shadow: 0 4px 15px rgba(0,0,0,.3);
+}
+
+body.dark-mode .card,
+body.dark-mode .videoItem,
+body.dark-mode .language-selector select,
+body.dark-mode .profile-menu,
+body.dark-mode .settings-panel,
+body.dark-mode .modal-content {
+    background: #16213e;
+    color: #fff;
+    border-color: #0f3460;
+}
+
+body.dark-mode input {
+    background: #0f3460;
+    color: #fff;
+    border-color: #0f3460;
+}
+
+body.dark-mode .card:hover {
+    background: #0f3460;
+    color: #fff;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,.06);
+    flex-wrap: wrap;
+    gap: 15px;
+    position: relative;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 700;
+    color: #5b5df0;
+    cursor: pointer;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+input {
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: 1px solid #ddd;
+    width: 250px;
+}
+
+.language-selector select {
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: 1px solid #5b5df0;
+    background: white;
+    font-size: 14px;
+    cursor: pointer;
+    outline: none;
+}
+
+.language-selector select:hover {
+    background: #f0f2ff;
+}
+
+/* Profile icon */
+.profile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #5b5df0;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.profile-icon:hover {
+    transform: scale(1.1);
+    background: #4a4cd0;
+}
+
+/* Profile menu */
+.profile-menu {
+    position: absolute;
+    top: 80px;
+    right: 40px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.15);
+    width: 250px;
+    z-index: 2000;
+    display: none;
+}
+
+.profile-menu.show {
+    display: block;
+}
+
+.profile-menu-item {
+    padding: 15px 20px;
+    cursor: pointer;
+    transition: .2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.profile-menu-item:last-child {
+    border-bottom: none;
+}
+
+.profile-menu-item:hover {
+    background: #f0f2ff;
+}
+
+/* Settings panel */
+.settings-panel {
+    position: fixed;
+    top: 0;
+    right: -400px;
+    width: 350px;
+    height: 100vh;
+    background: white;
+    box-shadow: -5px 0 30px rgba(0,0,0,.15);
+    z-index: 3000;
+    transition: .3s;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.settings-panel.open {
+    right: 0;
+}
+
+.settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #5b5df0;
+}
+
+.settings-header h2 {
+    margin: 0;
+    color: #5b5df0;
+}
+
+.close-settings {
+    font-size: 24px;
+    cursor: pointer;
+    color: #666;
+}
+
+.close-settings:hover {
+    color: #5b5df0;
+}
+
+.settings-section {
+    margin-bottom: 30px;
+}
+
+.settings-section h3 {
+    color: #5b5df0;
+    margin-bottom: 15px;
+}
+
+.settings-item {
+    padding: 12px 15px;
+    background: #f5f7ff;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: .2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings-item:hover {
+    background: #eef0ff;
+    transform: translateX(5px);
+}
+
+/* Toggle switch */
+.toggle-switch {
+    position: relative;
+    width: 50px;
+    height: 24px;
+    background: #ddd;
+    border-radius: 12px;
+    margin-left: auto;
+    cursor: pointer;
+}
+
+.toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+    transition: .3s;
+}
+
+.toggle-switch.active {
+    background: #5b5df0;
+}
+
+.toggle-switch.active::after {
+    left: 28px;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,.5);
+    z-index: 4000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    width: 400px;
+    max-width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: #5b5df0;
+}
+
+.close-modal {
+    font-size: 24px;
+    cursor: pointer;
+    color: #666;
+}
+
+.close-modal:hover {
+    color: #5b5df0;
+}
+
+/* Forms */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-family: inherit;
+}
+
+.form-group textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+.btn {
+    background: #5b5df0;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 100%;
+    transition: .3s;
+}
+
+.btn:hover {
+    background: #4a4cd0;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid #5b5df0;
+    color: #5b5df0;
+}
+
+.btn-outline:hover {
+    background: #5b5df0;
+    color: white;
+}
+
+/* Tabs */
+.auth-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: .3s;
+}
+
+.auth-tab.active {
+    border-bottom-color: #5b5df0;
+    color: #5b5df0;
+    font-weight: bold;
+}
+
+.auth-form {
+    display: none;
+}
+
+.auth-form.active {
+    display: block;
+}
+
+/* Donation */
+.donation-amounts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.donation-amount {
+    padding: 15px;
+    text-align: center;
+    border: 2px solid #5b5df0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.donation-amount:hover,
+.donation-amount.selected {
+    background: #5b5df0;
+    color: white;
+}
+
+/* Container and cards (asosiy kod bilan bir xil) */
+.container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    padding: 40px;
+}
+
+.card {
+    background: white;
+    padding: 35px;
+    border-radius: 14px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    transition: .3s;
+    opacity: 0;
+    transform: translateY(40px);
+    animation: show .5s forwards;
+    font-size: 18px;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    background: #5b5df0;
+    color: white;
+}
+
+@keyframes show {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hidden {
+    display: none;
+}
+
+button {
+    background: #5b5df0;
+    border: none;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 20px 0 20px 40px;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #4a4cd0;
+}
+
+.videoPage {
+    max-width: 900px;
+    margin: auto;
+    padding: 30px;
+}
+
+iframe {
+    width: 100%;
+    height: 420px;
+    border: none;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.1);
+}
+
+.videoItem {
+    padding: 14px;
+    background: white;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,.05);
+    transition: .2s;
+    border-left: 4px solid #5b5df0;
+}
+
+.videoItem:hover {
+    background: #eef0ff;
+    transform: translateX(10px);
+}
+
+.back-button {
+    margin-left: 0;
+    margin-bottom: 20px;
+}
+
+.course-title {
+    font-size: 24px;
+    color: #333;
+    margin: 20px 0;
+    padding-left: 40px;
+}
+
+/* ========== QO'SHIMCHA STILLAR (ASL KODGA ZARAR YETKAZMAYDI) ========== */
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    left: -300px;
+    top: 0;
+    width: 280px;
+    height: 100vh;
+    background: white;
+    box-shadow: 2px 0 10px rgba(0,0,0,.1);
+    transition: .3s;
+    z-index: 5000;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.sidebar.open {
+    left: 0;
+}
+
+.sidebar-toggle {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #5b5df0;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(91,93,240,.3);
+    z-index: 5001;
+    font-size: 24px;
+}
+
+.sidebar-toggle:hover {
+    transform: scale(1.1);
+}
+
+.user-progress {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f5f7ff;
+    border-radius: 15px;
+}
+
+.progress-bar {
+    height: 10px;
+    background: #ddd;
+    border-radius: 5px;
+    margin: 15px 0;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: #5b5df0;
+    width: 45%;
+    border-radius: 5px;
+    transition: width .3s;
+}
+
+.badge-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.badge {
+    padding: 8px 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 20px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.recommendations {
+    margin-bottom: 30px;
+}
+
+.recommendations ul {
+    list-style: none;
+    padding: 0;
+}
+
+.recommendations li {
+    padding: 12px;
+    background: #f5f7ff;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.recommendations li:hover {
+    background: #5b5df0;
+    color: white;
+    transform: translateX(5px);
+}
+
+/* Chatbot */
+.chatbot {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 300px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 30px rgba(0,0,0,.15);
+    z-index: 5002;
+    overflow: hidden;
+}
+
+.chat-header {
+    padding: 15px;
+    background: #5b5df0;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+}
+
+.chat-body {
+    display: none;
+    height: 350px;
+    flex-direction: column;
+}
+
+.chat-body.open {
+    display: flex;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.message {
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    max-width: 80%;
+}
+
+.message.user {
+    background: #5b5df0;
+    color: white;
+    margin-left: auto;
+}
+
+.message.bot {
+    background: #f0f2ff;
+    color: #333;
+}
+
+.chat-input-area {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #eee;
+}
+
+.chat-input {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    margin-right: 5px;
+}
+
+.chat-send {
+    background: #5b5df0;
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+/* Footer */
+footer {
+    background: white;
+    padding: 40px;
+    margin-top: 40px;
+    border-top: 1px solid #eee;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+}
+
+.footer-section h4 {
+    color: #5b5df0;
+    margin-bottom: 20px;
+}
+
+.footer-links {
+    list-style: none;
+    padding: 0;
+}
+
+.footer-links li {
+    margin-bottom: 10px;
+}
+
+.footer-links a {
+    color: #666;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.footer-links a:hover {
+    color: #5b5df0;
+    padding-left: 5px;
+}
+
+.social-links {
+    display: flex;
+    gap: 15px;
+}
+
+.social-links a {
+    width: 40px;
+    height: 40px;
+    background: #f0f2ff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #5b5df0;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.social-links a:hover {
+    background: #5b5df0;
+    color: white;
+    transform: translateY(-3px);
+}
+
+.copyright {
+    text-align: center;
+    padding: 20px;
+    background: #f5f7ff;
+    color: #666;
+}
+
+/* Audio player */
+.audio-player {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    padding: 15px 25px;
+    border-radius: 50px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.15);
+    display: none;
+    align-items: center;
+    gap: 15px;
+    z-index: 5003;
+}
+
+.audio-player.show {
+    display: flex;
+}
+
+.audio-play {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #5b5df0;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+/* QR Modal */
+.qr-modal {
+    text-align: center;
+}
+
+.qr-code {
+    width: 200px;
+    height: 200px;
+    margin: 20px auto;
+    background: linear-gradient(45deg, #5b5df0, #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+}
+
+/* Achievement popup */
+.achievement-popup {
+    position: fixed;
+    top: 20px;
+    right: -300px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.2);
+    transition: .3s;
+    z-index: 6000;
+}
+
+.achievement-popup.show {
+    right: 20px;
+}
+
+/* Study planner */
+.study-planner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.2);
+    z-index: 7000;
+    display: none;
+    width: 400px;
+    max-width: 90%;
+}
+
+.study-planner.show {
+    display: block;
+}
+
+/* Portfolio */
+.portfolio-section {
+    padding: 40px;
+    background: white;
+    border-radius: 20px;
+    margin: 20px;
+}
+
+.certificate {
+    border: 2px solid #5b5df0;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    position: relative;
+    background: linear-gradient(135deg, #fff 0%, #f5f7ff 100%);
+}
+
+.certificate::before {
+    content: '🎓';
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    font-size: 60px;
+    opacity: 0.2;
+}
+
+/* News section */
+.news-ticker {
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    margin: 20px;
+    overflow: hidden;
+    white-space: nowrap;
+    animation: ticker 20s linear infinite;
+}
+
+@keyframes ticker {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+}
+
+/* Group study */
+.group-card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.05);
+}
+
+.group-members {
+    display: flex;
+    margin: 10px 0;
+}
+
+.member-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #5b5df0;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: -5px;
+    border: 2px solid white;
+}
+
+/* Dark mode qo'shimchalari */
+body.dark-mode .sidebar,
+body.dark-mode .chatbot,
+body.dark-mode .footer,
+body.dark-mode .audio-player,
+body.dark-mode .study-planner,
+body.dark-mode .portfolio-section,
+body.dark-mode .group-card {
+    background: #16213e;
+    color: white;
+}
+
+body.dark-mode .user-progress,
+body.dark-mode .recommendations li {
+    background: #0f3460;
+}
+</style>
+</head>
+<body>
+
+<!-- ASL KONTENT (O'ZGARMAGAN) -->
+<header>
+    <div class="logo" onclick="showHome()">👨‍🏫 Mentor Platform</div>
+    
+    <div class="header-right">
+        <input id="search" placeholder="🔍 Kurs qidirish">
+        
+        <div class="language-selector">
+            <select id="languageSelect">
+                <option value="uz" selected>🇺🇿 O'zbekcha</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="kk">🇰🇿 Қазақша</option>
+                <option value="tr">🇹🇷 Türkçe</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="ar">🇸🇦 العربية</option>
+                <option value="zh">🇨🇳 中文</option>
+                <option value="ko">🇰🇷 한국어</option>
+                <option value="ja">🇯🇵 日本語</option>
+            </select>
+        </div>
+
+        <!-- Profile icon -->
+        <div class="profile-icon" onclick="toggleProfileMenu()">👤</div>
+    </div>
+
+    <!-- Profile menu -->
+    <div class="profile-menu" id="profileMenu">
+        <div class="profile-menu-item" onclick="openAuthModal()">
+            <span>📝</span> Kirish / Ro'yxatdan o'tish
+        </div>
+        <div class="profile-menu-item" onclick="openProfile()">
+            <span>👤</span> Mening profilim
+        </div>
+        <div class="profile-menu-item" onclick="showSavedCourses()">
+            <span>🔖</span> Saqlanganlar
+        </div>
+        <div class="profile-menu-item" onclick="showDashboard()">
+            <span>📊</span> Mening statistikam
+        </div>
+        <div class="profile-menu-item" onclick="openSettings()">
+            <span>⚙️</span> Sozlamalar
+        </div>
+        <div class="profile-menu-item" onclick="openDonationModal()">
+            <span>❤️</span> Donat
+        </div>
+        <div class="profile-menu-item" onclick="openAboutModal()">
+            <span>ℹ️</span> Platforma haqida
+        </div>
+        <div class="profile-menu-item" onclick="openTermsModal()">
+            <span>📜</span> Foydalanuvchi shartlari
+        </div>
+        <div class="profile-menu-item" onclick="openFeedbackModal()">
+            <span>💬</span> Bizga taklifingiz
+        </div>
+        <div class="profile-menu-item" onclick="openHelpModal()">
+            <span>❓</span> Yordam
+        </div>
+    </div>
+</header>
+
+<!-- Settings panel -->
+<div class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+        <h2>⚙️ Sozlamalar</h2>
+        <span class="close-settings" onclick="closeSettings()">×</span>
+    </div>
+
+    <div class="settings-section">
+        <h3>Ko'rinish</h3>
+        <div class="settings-item">
+            <span>🌙 Dark mode</span>
+            <div class="toggle-switch" id="darkModeToggle" onclick="toggleDarkMode()"></div>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Ma'lumotlar</h3>
+        <div class="settings-item" onclick="clearHistory()">
+            <span>🗑️ Tarixni tozalash</span>
+        </div>
+        <div class="settings-item" onclick="exportData()">
+            <span>📥 Ma'lumotlarni yuklab olish</span>
+        </div>
+        <div class="settings-item" onclick="syncData()">
+            <span>☁️ Cloud sync</span>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Bildirishnomalar</h3>
+        <div class="settings-item">
+            <span>🔔 Yangi darslar</span>
+            <div class="toggle-switch active" id="notifyToggle" onclick="toggleNotifications()"></div>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Offline</h3>
+        <div class="settings-item" onclick="enableOfflineMode()">
+            <span>📴 Offline rejim</span>
+        </div>
+    </div>
+</div>
+
+<!-- Auth Modal -->
+<div class="modal" id="authModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>👤 Kirish / Ro'yxatdan o'tish</h2>
+            <span class="close-modal" onclick="closeAuthModal()">×</span>
+        </div>
+
+        <div class="auth-tabs">
+            <div class="auth-tab active" onclick="switchAuthTab('login')">Kirish</div>
+            <div class="auth-tab" onclick="switchAuthTab('register')">Ro'yxatdan o'tish</div>
+        </div>
+
+        <!-- Login form -->
+        <div class="auth-form active" id="loginForm">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" placeholder="email@example.com">
+            </div>
+            <div class="form-group">
+                <label>Parol</label>
+                <input type="password" placeholder="••••••••">
+            </div>
+            <button class="btn" onclick="handleLogin()">Kirish</button>
+        </div>
+
+        <!-- Register form -->
+        <div class="auth-form" id="registerForm">
+            <div class="form-group">
+                <label>Ism</label>
+                <input type="text" placeholder="Ismingiz">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" placeholder="email@example.com">
+            </div>
+            <div class="form-group">
+                <label>Parol</label>
+                <input type="password" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>Parolni takrorlang</label>
+                <input type="password" placeholder="••••••••">
+            </div>
+            <button class="btn" onclick="handleRegister()">Ro'yxatdan o'tish</button>
+        </div>
+    </div>
+</div>
+
+<!-- Donation Modal -->
+<div class="modal" id="donationModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>❤️ Mentor Platform-ni qo'llab-quvvatlang</h2>
+            <span class="close-modal" onclick="closeDonationModal()">×</span>
+        </div>
+
+        <p>Platformamizni rivojlantirishga hissa qo'shing!</p>
+
+        <div class="donation-amounts">
+            <div class="donation-amount" onclick="selectDonation(10)">10 000 so'm</div>
+            <div class="donation-amount" onclick="selectDonation(25)">25 000 so'm</div>
+            <div class="donation-amount" onclick="selectDonation(50)">50 000 so'm</div>
+        </div>
+
+        <div class="form-group">
+            <label>Boshqa summa</label>
+            <input type="number" placeholder="Summa" id="customDonation">
+        </div>
+
+        <div class="form-group">
+            <label>To'lov usuli</label>
+            <select style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ddd;">
+                <option>Click</option>
+                <option>Payme</option>
+                <option>Visa/Mastercard</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="processDonation()">💰 Donat qilish</button>
+    </div>
+</div>
+
+<!-- About Modal -->
+<div class="modal" id="aboutModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>ℹ️ Mentor Platform haqida</h2>
+            <span class="close-modal" onclick="closeAboutModal()">×</span>
+        </div>
+
+        <div style="line-height: 1.6;">
+            <p><strong>Mentor Platform</strong> - bu bilim olish va o'rgatish uchun yaratilgan bepul platforma.</p>
+            
+            <h3>🎯 Maqsadimiz:</h3>
+            <p>Har bir insonga sifatli ta'lim olish imkoniyatini yaratish.</p>
+            
+            <h3>📊 Statistikamiz:</h3>
+            <ul>
+                <li>20+ ta kategorya</li>
+                <li>100+ ta kurslar</li>
+                <li>1000+ ta video darslar</li>
+                <li>50 000+ foydalanuvchi</li>
+            </ul>
+            
+            <h3>👨‍💻 Team:</h3>
+            <p>Platforma tajribali mentorlar va dasturchilar jamoasi tomonidan yaratilgan.</p>
+            
+            <p><em>Versiya: 2.0 (2024)</em></p>
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal" id="termsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>📜 Foydalanuvchi shartlari</h2>
+            <span class="close-modal" onclick="closeTermsModal()">×</span>
+        </div>
+
+        <div style="line-height: 1.6; max-height: 400px; overflow-y: auto;">
+            <h3>1. Umumiy qoidalar</h3>
+            <p>Platformadan foydalanish orqali siz quyidagi shartlarga rozilik bildirasiz.</p>
+            
+            <h3>2. Foydalanuvchi huquqlari</h3>
+            <p>Barcha foydalanuvchilar teng huquqqa ega va platformadan bepul foydalanishlari mumkin.</p>
+            
+            <h3>3. Intellektual mulk</h3>
+            <p>Barcha video darslar va materiallar Mentor Platform mulki hisoblanadi.</p>
+            
+            <h3>4. Mas'uliyat cheklovlari</h3>
+            <p>Platforma ma'lumotlarning to'liqligi va aniqligi uchun javobgar emas.</p>
+            
+            <h3>5. Hisob yuritish</h3>
+            <p>Foydalanuvchi o'z akkaunti xavfsizligi uchun javobgardir.</p>
+            
+            <h3>6. O'zgartirishlar</h3>
+            <p>Platforma shartlarni istalgan vaqtda o'zgartirish huquqiga ega.</p>
+        </div>
+        
+        <button class="btn" style="margin-top: 20px;" onclick="acceptTerms()">Qabul qilaman</button>
+    </div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="modal" id="feedbackModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>💬 Bizga taklifingiz</h2>
+            <span class="close-modal" onclick="closeFeedbackModal()">×</span>
+        </div>
+
+        <div class="form-group">
+            <label>Ismingiz</label>
+            <input type="text" placeholder="Ismingiz" id="feedbackName">
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="email@example.com" id="feedbackEmail">
+        </div>
+
+        <div class="form-group">
+            <label>Taklif yoki shikoyat</label>
+            <textarea placeholder="Taklifingizni yozing..." id="feedbackMessage"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Baholash</label>
+            <select style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ddd;">
+                <option>⭐ 5 - A'lo</option>
+                <option>⭐⭐ 4 - Yaxshi</option>
+                <option>⭐⭐⭐ 3 - O'rtacha</option>
+                <option>⭐⭐⭐⭐ 2 - Qoniqarli</option>
+                <option>⭐⭐⭐⭐⭐ 1 - Yomon</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="sendFeedback()">Yuborish</button>
+    </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal" id="helpModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>❓ Yordam</h2>
+            <span class="close-modal" onclick="closeHelpModal()">×</span>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <h3>📌 Ko'p so'raladigan savollar:</h3>
+            
+            <details style="margin-bottom: 15px;">
+                <summary style="cursor: pointer; font-weight: bold;">Qanday qilib kurs boshlash mumkin?</summary>
+                <p style="margin-top: 10px;">Bosh sahifada kerakli kategoriyani tanlang, so'ng kursni va videoni boshlang.</p>
+            </details>
+            
+            <details style="margin-bottom: 15px;">
+                <summary style="cursor: pointer; font-weight: bold;">Videolar nega ochilmayapti?</summary>
+                <p style="margin-top: 10px;">Internet tezligini tekshiring yoki brauzerni yangilang. Muammo davom etsa, bizga xabar bering.</p>
+            </details>
+            
+            <details style="margin-bottom: 15px;">
+                <summary style="cursor: pointer; font-weight: bold;">Platforma bepulmi?</summary>
+                <p style="margin-top: 10px;">Ha, platforma to'liq bepul. Istasangiz donat qilib qo'llab-quvvatlashingiz mumkin.</p>
+            </details>
+            
+            <details style="margin-bottom: 15px;">
+                <summary style="cursor: pointer; font-weight: bold;">Tilni qanday o'zgartirish mumkin?</summary>
+                <p style="margin-top: 10px;">Yuqori o'ng burchakdagi til selektoridan foydalaning.</p>
+            </details>
+        </div>
+
+        <h3>📞 Bog'lanish:</h3>
+        <p>📧 Email: support@mentor.uz</p>
+        <p>📱 Telegram: @mentor_support</p>
+        <p>📞 Tel: +998 90 123 45 67</p>
+
+        <button class="btn btn-outline" style="margin-top: 20px;" onclick="openFeedbackModal()">Bizga yozing</button>
+    </div>
+</div>
+
+<!-- Asosiy kontent (O'ZGARMAGAN) -->
+<div id="home" class="container"></div>
+<div id="courses" class="container hidden"></div>
+<div id="videos" class="videoPage hidden"></div>
+
+<!-- ========== QO'SHIMCHA BO'LIMLAR (ASL KODGA ZARAR YETKAZMAYDI) ========== -->
+
+<!-- Sidebar toggle -->
+<div class="sidebar-toggle" onclick="toggleSidebar()">📚</div>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <div class="user-progress">
+        <h3>📊 Mening progressim</h3>
+        <div class="progress-bar">
+            <div class="progress-bar-fill" style="width: 45%"></div>
+        </div>
+        <p>8/18 dars tugatilgan (45%)</p>
+        
+        <div class="badge-container">
+            <div class="badge">🔥 7 kun</div>
+            <div class="badge">⭐ 5 kurs</div>
+            <div class="badge">🎯 1000 ball</div>
+        </div>
+    </div>
+
+    <div class="recommendations">
+        <h3>🎯 Sizga tavsiya</h3>
+        <ul>
+            <li onclick="showCourses('Dasturlash')">JavaScript asoslari</li>
+            <li onclick="showCourses('Dasturlash')">React kursi</li>
+            <li onclick="showCourses('Tillar')">Ingliz tili</li>
+        </ul>
+    </div>
+
+    <div class="recommendations">
+        <h3>🔖 Saqlanganlar</h3>
+        <ul id="savedCoursesList">
+            <li>Python darslari</li>
+            <li>Web dizayn</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Chatbot -->
+<div class="chatbot" id="chatbot">
+    <div class="chat-header" onclick="toggleChat()">
+        🤖 Mentor AI
+        <span style="margin-left: auto;">▼</span>
+    </div>
+    <div class="chat-body" id="chatBody">
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">Assalomu alaykum! Men Mentor AI. Qanday yordam kerak?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Savol yozing...">
+            <button class="chat-send" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+</div>
+
+<!-- Audio player -->
+<div class="audio-player" id="audioPlayer">
+    <button class="audio-play" onclick="toggleAudio()">▶️</button>
+    <span id="audioText">Audio versiya tinglash</span>
+</div>
+
+<!-- QR Modal -->
+<div class="modal" id="qrModal">
+    <div class="modal-content qr-modal">
+        <div class="modal-header">
+            <h2>📱 QR kod orqali kirish</h2>
+            <span class="close-modal" onclick="closeQRModal()">×</span>
+        </div>
+        <div class="qr-code">
+            📱 QR
+        </div>
+        <p>Kodni skanerlang va mobil qurilmada oching</p>
+    </div>
+</div>
+
+<!-- Study Planner -->
+<div class="study-planner" id="studyPlanner">
+    <h3 style="color: #5b5df0;">📅 O'quv rejasi</h3>
+    <div class="form-group">
+        <label>Kurs tanlang</label>
+        <select style="width: 100%; padding: 10px; border-radius: 10px;">
+            <option>Python darslari</option>
+            <option>JavaScript</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Sana</label>
+        <input type="date" style="width: 100%; padding: 10px; border-radius: 10px;">
+    </div>
+    <div class="form-group">
+        <label>Vaqt</label>
+        <input type="time" style="width: 100%; padding: 10px; border-radius: 10px;">
+    </div>
+    <button class="btn" onclick="addToSchedule()">Rejaga qo'shish</button>
+    <button class="btn btn-outline" style="margin-top: 10px;" onclick="closePlanner()">Yopish</button>
+</div>
+
+<!-- Achievement Popup -->
+<div class="achievement-popup" id="achievementPopup">
+    🏆 Yutuq! 5-dars tugatildi
+</div>
+
+<!-- Portfolio Section -->
+<div class="portfolio-section" id="portfolioSection" style="display: none;">
+    <h2>🎓 Mening portfoliom</h2>
+    <div class="certificate">
+        <h3>Python dasturlash</h3>
+        <p>10 dars muvaffaqiyatli tugatildi</p>
+        <button class="btn" style="width: auto;" onclick="generateCertificate()">Sertifikat yuklab olish</button>
+    </div>
+</div>
+
+<!-- News Ticker -->
+<div class="news-ticker" id="newsTicker">
+    📰 Mentor Platform endi 12 tilda | 10 000+ foydalanuvchi
+</div>
+
+<!-- Footer -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>Mentor Platform</h4>
+            <ul class="footer-links">
+                <li><a href="#" onclick="openAboutModal()">Platforma haqida</a></li>
+                <li><a href="#" onclick="openTermsModal()">Foydalanuvchi shartlari</a></li>
+                <li><a href="#" onclick="openFeedbackModal()">Bizga taklif</a></li>
+                <li><a href="#" onclick="openHelpModal()">Yordam</a></li>
+            </ul>
+        </div>
+        
+        <div class="footer-section">
+            <h4>Kategoriyalar</h4>
+            <ul class="footer-links">
+                <li><a href="#" onclick="showCourses('Dasturlash')">Dasturlash</a></li>
+                <li><a href="#" onclick="showCourses('Tillar')">Tillar</a></li>
+                <li><a href="#" onclick="showCourses('Matematika')">Matematika</a></li>
+                <li><a href="#" onclick="showCourses('Fizika')">Fizika</a></li>
+            </ul>
+        </div>
+        
+        <div class="footer-section">
+            <h4>Bog'lanish</h4>
+            <ul class="footer-links">
+                <li>📧 support@mentor.uz</li>
+                <li>📱 @mentor_support</li>
+                <li>📞 +998 90 123 45 67</li>
+            </ul>
+            <div class="social-links">
+                <a href="#">📘</a>
+                <a href="#">📱</a>
+                <a href="#">📷</a>
+                <a href="#">🐦</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<div class="copyright">
+    © 2024 Mentor Platform. Barcha huquqlar himoyalangan.
+</div>
+
+<script>
+// ASL JAVASCRIPT (O'ZGARMAGAN)
+// Til sozlamalari
+let currentLanguage = 'uz';
+
+// Barcha matnlar (10+ tilda)
+const translations = {
+    "Dasturlash": {
+        uz: "💻 Dasturlash",
+        en: "💻 Programming",
+        ru: "💻 Программирование",
+        kk: "💻 Бағдарламалау",
+        tr: "💻 Programlama",
+        de: "💻 Programmierung",
+        fr: "💻 Programmation",
+        es: "💻 Programación",
+        ar: "💻 برمجة",
+        zh: "💻 编程",
+        ko: "💻 프로그래밍",
+        ja: "💻 プログラミング"
+    },
+    "Tillar": {
+        uz: "🗣️ Tillar",
+        en: "🗣️ Languages",
+        ru: "🗣️ Языки",
+        kk: "🗣️ Тілдер",
+        tr: "🗣️ Diller",
+        de: "🗣️ Sprachen",
+        fr: "🗣️ Langues",
+        es: "🗣️ Idiomas",
+        ar: "🗣️ لغات",
+        zh: "🗣️ 语言",
+        ko: "🗣️ 언어",
+        ja: "🗣️ 言語"
+    },
+    "Matematika": {
+        uz: "📐 Matematika",
+        en: "📐 Mathematics",
+        ru: "📐 Математика",
+        kk: "📐 Математика",
+        tr: "📐 Matematik",
+        de: "📐 Mathematik",
+        fr: "📐 Mathématiques",
+        es: "📐 Matemáticas",
+        ar: "📐 رياضيات",
+        zh: "📐 数学",
+        ko: "📐 수학",
+        ja: "📐 数学"
+    },
+    "Fizika": {
+        uz: "⚡ Fizika",
+        en: "⚡ Physics",
+        ru: "⚡ Физика",
+        kk: "⚡ Физика",
+        tr: "⚡ Fizik",
+        de: "⚡ Physik",
+        fr: "⚡ Physique",
+        es: "⚡ Física",
+        ar: "⚡ فيزياء",
+        zh: "⚡ 物理",
+        ko: "⚡ 물리학",
+        ja: "⚡ 物理学"
+    },
+    "Kimyo": {
+        uz: "🧪 Kimyo",
+        en: "🧪 Chemistry",
+        ru: "🧪 Химия",
+        kk: "🧪 Химия",
+        tr: "🧪 Kimya",
+        de: "🧪 Chemie",
+        fr: "🧪 Chimie",
+        es: "🧪 Química",
+        ar: "🧪 كيمياء",
+        zh: "🧪 化学",
+        ko: "🧪 화학",
+        ja: "🧪 化学"
+    },
+    "Biologiya": {
+        uz: "🧬 Biologiya",
+        en: "🧬 Biology",
+        ru: "🧬 Биология",
+        kk: "🧬 Биология",
+        tr: "🧬 Biyoloji",
+        de: "🧬 Biologie",
+        fr: "🧬 Biologie",
+        es: "🧬 Biología",
+        ar: "🧬 علم الأحياء",
+        zh: "🧬 生物学",
+        ko: "🧬 생물학",
+        ja: "🧬 生物学"
+    },
+    "Tarix": {
+        uz: "📜 Tarix",
+        en: "📜 History",
+        ru: "📜 История",
+        kk: "📜 Тарих",
+        tr: "📜 Tarih",
+        de: "📜 Geschichte",
+        fr: "📜 Histoire",
+        es: "📜 Historia",
+        ar: "📜 تاريخ",
+        zh: "📜 历史",
+        ko: "📜 역사",
+        ja: "📜 歴史"
+    },
+    "Geografiya": {
+        uz: "🌍 Geografiya",
+        en: "🌍 Geography",
+        ru: "🌍 География",
+        kk: "🌍 География",
+        tr: "🌍 Coğrafya",
+        de: "🌍 Geographie",
+        fr: "🌍 Géographie",
+        es: "🌍 Geografía",
+        ar: "🌍 جغرافيا",
+        zh: "🌍 地理",
+        ko: "🌍 지리학",
+        ja: "🌍 地理学"
+    },
+    "Marketing": {
+        uz: "📊 Marketing",
+        en: "📊 Marketing",
+        ru: "📊 Маркетинг",
+        kk: "📊 Маркетинг",
+        tr: "📊 Pazarlama",
+        de: "📊 Marketing",
+        fr: "📊 Marketing",
+        es: "📊 Marketing",
+        ar: "📊 تسويق",
+        zh: "📊 市场营销",
+        ko: "📊 마케팅",
+        ja: "📊 マーケティング"
+    },
+    "Biznes": {
+        uz: "💼 Biznes",
+        en: "💼 Business",
+        ru: "💼 Бизнес",
+        kk: "💼 Бизнес",
+        tr: "💼 İşletme",
+        de: "💼 Wirtschaft",
+        fr: "💼 Affaires",
+        es: "💼 Negocios",
+        ar: "💼 أعمال",
+        zh: "💼 商业",
+        ko: "💼 비즈니스",
+        ja: "💼 ビジネス"
+    },
+    "back": {
+        uz: "⬅ Orqaga",
+        en: "⬅ Back",
+        ru: "⬅ Назад",
+        kk: "⬅ Артқа",
+        tr: "⬅ Geri",
+        de: "⬅ Zurück",
+        fr: "⬅ Retour",
+        es: "⬅ Atrás",
+        ar: "⬅ رجوع",
+        zh: "⬅ 返回",
+        ko: "⬅ 뒤로",
+        ja: "⬅ 戻る"
+    },
+    "no_courses": {
+        uz: "📚 Hozircha kurslar yo'q",
+        en: "📚 No courses yet",
+        ru: "📚 Пока нет курсов",
+        kk: "📚 Әзірге курстар жоқ",
+        tr: "📚 Henüz kurs yok",
+        de: "📚 Noch keine Kurse",
+        fr: "📚 Pas encore de cours",
+        es: "📚 Aún no hay cursos",
+        ar: "📚 لا توجد دورات بعد",
+        zh: "📚 暂无课程",
+        ko: "📚 아직 강좌가 없습니다",
+        ja: "📚 コースはまだありません"
+    },
+    "no_videos": {
+        uz: "📹 Bu kursda hali video darslar yo'q",
+        en: "📹 No video lessons in this course yet",
+        ru: "📹 В этом курсе пока нет видеоуроков",
+        kk: "📹 Бұл курста әзірге видео сабақтар жоқ",
+        tr: "📹 Bu derste henüz video ders yok",
+        de: "📹 Noch keine Videolektionen in diesem Kurs",
+        fr: "📹 Pas encore de leçons vidéo dans ce cours",
+        es: "📹 Aún no hay lecciones en video en este curso",
+        ar: "📹 لا توجد دروس فيديو في هذه الدورة بعد",
+        zh: "📹 本课程尚无视频课程",
+        ko: "📹 이 과정에는 아직 비디오 강의가 없습니다",
+        ja: "📹 このコースにはまだビデオレッスンはありません"
+    },
+    "search_placeholder": {
+        uz: "🔍 Kurs qidirish",
+        en: "🔍 Search courses",
+        ru: "🔍 Поиск курсов",
+        kk: "🔍 Курс іздеу",
+        tr: "🔍 Kurs ara",
+        de: "🔍 Kurse suchen",
+        fr: "🔍 Rechercher des cours",
+        es: "🔍 Buscar cursos",
+        ar: "🔍 بحث عن دورات",
+        zh: "🔍 搜索课程",
+        ko: "🔍 강좌 검색",
+        ja: "🔍 コースを検索"
+    }
+};
+
+// Kategoriyalar (asosiy ro'yxat)
+const categories = [
+    "Dasturlash", "Tillar", "Matematika", "Fizika", "Kimyo",
+    "Biologiya", "Tarix", "Geografiya", "Marketing", "Biznes"
+];
+
+// ========== YOUTUBE VIDEO ID'LARI ==========
+const youtubeVideoIds = {
+    'python-1': 'ScYssDbzg4s',      // O'zbek 1-dars (YANGI)
+    'python-2': 'BtIATsoeWeA',      // Ingliz 1-dars
+    'python-3': 'cEOmRbaCI5g',      // Rus 1-dars
+    'python-4': 'kIvZaK2EEVI',      // O'zbek 2-dars
+    'python-5': 'TfXfBPO4wug',      // O'zbek 3-dars
+    'python-6': 'cvbmwI5RBNo',      // O'zbek 4-dars
+    'python-7': '8dPSp5v2TBk',      // O'zbek 5-dars
+    'python-8': 'd96EvP4F6LU',      // O'zbek 6-dars
+    'python-9': 'oyd9bGF8Q7E',      // O'zbek 7-dars
+    'python-10': 'K532yzx94pY',     // O'zbek 8-dars
+    'python-11': 'evTa5bQ393A',     // O'zbek 9-dars
+    'python-12': 'yxsfjE5Rj7s'      // O'zbek 10-dars
+};
+
+// Video nomlari (ko'p tilli)
+const videoTitles = {
+    'python-1': {
+        uz: '🐍 Python 1-dars: O\'rnatish va Hello World (O\'zbek)',
+        en: '🐍 Python Lesson 1: Installation and Hello World (Uzbek)',
+        ru: '🐍 Python Урок 1: Установка и Hello World (Узбекский)'
+    },
+    'python-2': {
+        uz: '🐍 Python 1-dars: O\'rnatish va Hello World (Ingliz)',
+        en: '🐍 Python Lesson 1: Installation and Hello World (English)',
+        ru: '🐍 Python Урок 1: Установка и Hello World (Английский)'
+    },
+    'python-3': {
+        uz: '🐍 Python 1-dars: O\'rnatish va Hello World (Rus)',
+        en: '🐍 Python Lesson 1: Installation and Hello World (Russian)',
+        ru: '🐍 Python Урок 1: Установка и Hello World (Русский)'
+    },
+    'python-4': { uz: '🐍 Python 2-dars: O\'zgaruvchilar' },
+    'python-5': { uz: '🐍 Python 3-dars: Sonlar' },
+    'python-6': { uz: '🐍 Python 4-dars: Matnlar' },
+    'python-7': { uz: '🐍 Python 5-dars: Ro\'yxatlar' },
+    'python-8': { uz: '🐍 Python 6-dars: Lug\'atlar' },
+    'python-9': { uz: '🐍 Python 7-dars: Shart operatorlari' },
+    'python-10': { uz: '🐍 Python 8-dars: Sikllar' },
+    'python-11': { uz: '🐍 Python 9-dars: Funksiyalar' },
+    'python-12': { uz: '🐍 Python 10-dars: Fayllar bilan ishlash' }
+};
+
+// Kurslar
+const courses = {
+    "Dasturlash": [
+        {
+            name: "🐍 Python (12 video - 3 tilda 1-dars)",
+            videos: [
+                { id: 'python-1' }, { id: 'python-2' }, { id: 'python-3' },
+                { id: 'python-4' }, { id: 'python-5' }, { id: 'python-6' },
+                { id: 'python-7' }, { id: 'python-8' }, { id: 'python-9' },
+                { id: 'python-10' }, { id: 'python-11' }, { id: 'python-12' }
+            ]
+        }
+    ]
+};
+
+const home = document.getElementById("home");
+const coursesDiv = document.getElementById("courses");
+const videos = document.getElementById("videos");
+const searchInput = document.getElementById("search");
+const languageSelect = document.getElementById("languageSelect");
+
+// Profile menu
+function toggleProfileMenu() {
+    const menu = document.getElementById('profileMenu');
+    menu.classList.toggle('show');
+}
+
+// Close profile menu when clicking outside
+document.addEventListener('click', function(event) {
+    const menu = document.getElementById('profileMenu');
+    const icon = document.querySelector('.profile-icon');
+    if (!icon.contains(event.target) && !menu.contains(event.target)) {
+        menu.classList.remove('show');
+    }
+});
+
+// Settings functions
+function openSettings() {
+    document.getElementById('settingsPanel').classList.add('open');
+    document.getElementById('profileMenu').classList.remove('show');
+}
+
+function closeSettings() {
+    document.getElementById('settingsPanel').classList.remove('open');
+}
+
+// Auth functions
+function openAuthModal() {
+    document.getElementById('authModal').classList.add('show');
+    document.getElementById('profileMenu').classList.remove('show');
+}
+
+function closeAuthModal() {
+    document.getElementById('authModal').classList.remove('show');
+}
+
+function switchAuthTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+    
+    if (tab === 'login') {
+        document.querySelectorAll('.auth-tab')[0].classList.add('active');
+        document.getElementById('loginForm').classList.add('active');
+    } else {
+        document.querySelectorAll('.auth-tab')[1].classList.add('active');
+        document.getElementById('registerForm').classList.add('active');
+    }
+}
+
+function handleLogin() {
+    alert('Kirish muvaffaqiyatli! (Demo)');
+    closeAuthModal();
+}
+
+function handleRegister() {
+    alert('Ro\'yxatdan o\'tish muvaffaqiyatli! (Demo)');
+    closeAuthModal();
+}
+
+// Donation functions
+function openDonationModal() {
+    document.getElementById('donationModal').classList.add('show');
+    document.getElementById('profileMenu').classList.remove('show');
+}
+
+function closeDonationModal() {
+    document.getElementById('donationModal').classList.remove('show');
+}
+
+let selectedAmount = null;
+
+function selectDonation(amount) {
+    selectedAmount = amount;
+    document.querySelectorAll('.donation-amount').forEach(el => el.classList.remove('selected'));
+    event.target.classList.add('selected');
+    document.getElementById('customDonation').value = '';
+}
+
+function processDonation() {
+    let amount = selectedAmount || document.getElementById('customDonation').value;
+    if (amount) {
+        alert(`Donat uchun rahmat! (Demo)`);
+        closeDonationModal();
+    } else {
+        alert('Iltimos, summa tanlang');
+    }
+}
+
+// About functions
+function openAboutModal() {
+    document.getElementById('aboutModal').classList.add('show');
+    document.getElementById('profileMenu').classList.remove('show');
+}
+
+function closeAboutModal() {
+    document.getElementById('aboutModal').classList.remove('show');
+}
+
+// Terms functions
+function openTermsModal() {
+    document.getElementById('termsModal').classList.add('show');
+    document.getElementById('profileMenu').classList.remove('show');
+}
+
+function closeTermsModal() {
+    document.getElementById('termsModal').classList.remove('show');
+}
+
+function acceptTerms() {
+    alert('Shartlar qabul qilindi!');
+    closeTermsModal();
+}
+
+// Feedback functions
+function openFeedbackModal() {
+    document.getElementById('feedbackModal').classList.add('show');
+    document.getElementById('profileMenu').classList.remove('show');
+}
+
+function closeFeedbackModal() {
+    document.getElementById('feedbackModal').classList.remove('show');
+}
+
+function sendFeedback() {
+    alert('Taklifingiz uchun rahmat! (Demo)');
+    closeFeedbackModal();
+}
+
+// Help functions
+function openHelpModal() {
+    document.getElementById('helpModal').classList.add('show');
+    document.getElementById('profileMenu').classList.remove('show');
+}
+
+function closeHelpModal() {
+    document.getElementById('helpModal').classList.remove('show');
+}
+
+// Dark mode
+function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    document.getElementById('darkModeToggle').classList.toggle('active');
+}
+
+// Settings functions
+function clearHistory() {
+    if (confirm('Tarixni tozalash?')) {
+        alert('Tarix tozalandi! (Demo)');
+    }
+}
+
+function exportData() {
+    alert('Ma\'lumotlar yuklanmoqda... (Demo)');
+}
+
+function toggleNotifications() {
+    const toggle = document.getElementById('notifyToggle');
+    toggle.classList.toggle('active');
+    alert(toggle.classList.contains('active') ? 'Bildirishnomalar yoqildi' : 'Bildirishnomalar o\'chirildi');
+}
+
+// Til o'zgartirilganda
+languageSelect.addEventListener('change', function(e) {
+    currentLanguage = e.target.value;
+    searchInput.placeholder = translations["search_placeholder"][currentLanguage] || "🔍 Kurs qidirish";
+    showHome();
+});
+
+// Kategoriya nomini tarjima qilish
+function translateCategory(cat) {
+    return translations[cat]?.[currentLanguage] || cat;
+}
+
+// Bosh sahifani ko'rsatish
+function showHome() {
+    home.innerHTML = "";
+    home.classList.remove("hidden");
+    coursesDiv.classList.add("hidden");
+    videos.classList.add("hidden");
+
+    let delay = 0;
+    categories.forEach(cat => {
+        let card = document.createElement("div");
+        card.className = "card";
+        card.innerText = translateCategory(cat);
+        card.style.animationDelay = delay + "s";
+        delay += 0.1;
+        card.onclick = () => showCourses(cat);
+        home.appendChild(card);
+    });
+}
+
+// Kurslarni ko'rsatish
+function showCourses(cat) {
+    home.classList.add("hidden");
+    coursesDiv.classList.remove("hidden");
+    videos.classList.add("hidden");
+    coursesDiv.innerHTML = `<button onclick="showHome()">⬅ Orqaga</button>`;
+
+    let list = courses[cat] || [];
+    list.forEach(c => {
+        let card = document.createElement("div");
+        card.className = "card";
+        card.innerText = c.name;
+        card.onclick = () => showVideos(c);
+        coursesDiv.appendChild(card);
+    });
+}
+
+// Videolarni ko'rsatish
+function showVideos(course) {
+    coursesDiv.classList.add("hidden");
+    videos.classList.remove("hidden");
+    videos.innerHTML = `<button onclick="showHome()">⬅ Orqaga</button>`;
+
+    let courseTitle = document.createElement("h2");
+    courseTitle.className = "course-title";
+    courseTitle.innerText = course.name;
+    videos.appendChild(courseTitle);
+
+    let videoContainer = document.createElement("div");
+    videoContainer.className = "video-container";
+    
+    let player = document.createElement("iframe");
+    player.allowFullscreen = true;
+    videoContainer.appendChild(player);
+    videos.appendChild(videoContainer);
+
+    course.videos.forEach(v => {
+        let div = document.createElement("div");
+        div.className = "videoItem";
+        div.innerText = videoTitles[v.id]?.[currentLanguage] || v.id;
+
+        div.onclick = () => {
+            player.src = `https://www.youtube.com/embed/${youtubeVideoIds[v.id]}?autoplay=1`;
+            document.getElementById('audioPlayer').classList.add('show');
+            document.getElementById('audioText').textContent = videoTitles[v.id]?.[currentLanguage] || v.id;
+        };
+        videos.appendChild(div);
+    });
+}
+
+// Qidiruv
+searchInput.addEventListener("input", function() {
+    let q = this.value.toLowerCase();
+    home.innerHTML = "";
+    categories.forEach(cat => {
+        if (cat.toLowerCase().includes(q)) {
+            let card = document.createElement("div");
+            card.className = "card";
+            card.innerText = translateCategory(cat);
+            card.onclick = () => showCourses(cat);
+            home.appendChild(card);
+        }
+    });
+});
+
+// Qo'shimcha funksiyalar
+let currentUser = null;
+let savedCourses = [];
+let videoProgress = {};
+let points = 0;
+let achievements = {};
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+
+function openProfile() {
+    if (!currentUser) {
+        openAuthModal();
+    } else {
+        alert(`Profil: User\nBall: ${points}`);
+    }
+}
+
+function showSavedCourses() {
+    alert(`Saqlangan kurslar: ${savedCourses.length} ta`);
+}
+
+function showDashboard() {
+    alert(`📊 Statistika\nVideolar: ${Object.keys(videoProgress).length}\nBall: ${points}`);
+}
+
+function saveProgress(videoId) {
+    if (!videoProgress[videoId]) {
+        videoProgress[videoId] = true;
+        points += 10;
+    }
+}
+
+function checkAchievements() {
+    let count = Object.keys(videoProgress).length;
+    if (count === 1) showAchievement('🎉 Ilk video!');
+    if (count === 5) showAchievement('🔥 5 video!');
+}
+
+function showAchievement(text) {
+    let popup = document.getElementById('achievementPopup');
+    popup.textContent = `🏆 ${text}`;
+    popup.classList.add('show');
+    setTimeout(() => popup.classList.remove('show'), 3000);
+}
+
+function toggleChat() {
+    document.getElementById('chatBody').classList.toggle('open');
+}
+
+function sendMessage() {
+    let input = document.getElementById('chatInput');
+    let msg = input.value.trim();
+    if (!msg) return;
+    
+    let chat = document.getElementById('chatMessages');
+    let userMsg = document.createElement('div');
+    userMsg.className = 'message user';
+    userMsg.textContent = msg;
+    chat.appendChild(userMsg);
+    
+    setTimeout(() => {
+        let botMsg = document.createElement('div');
+        botMsg.className = 'message bot';
+        if (msg.includes('salom')) botMsg.textContent = 'Assalomu alaykum!';
+        else if (msg.includes('python')) botMsg.textContent = 'Python darslari Dasturlashda';
+        else botMsg.textContent = 'Yordam kerakmi?';
+        chat.appendChild(botMsg);
+    }, 500);
+    
+    input.value = '';
+}
+
+let isPlaying = false;
+
+function toggleAudio() {
+    isPlaying = !isPlaying;
+    let btn = document.querySelector('.audio-play');
+    btn.textContent = isPlaying ? '⏸️' : '▶️';
+    
+    if (isPlaying) {
+        let text = document.getElementById('audioText').textContent;
+        speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    } else {
+        speechSynthesis.cancel();
+    }
+}
+
+function closeQRModal() {
+    document.getElementById('qrModal').classList.remove('show');
+}
+
+function openPlanner() {
+    document.getElementById('studyPlanner').classList.add('show');
+}
+
+function closePlanner() {
+    document.getElementById('studyPlanner').classList.remove('show');
+}
+
+function addToSchedule() {
+    alert('Rejaga qo\'shildi!');
+    closePlanner();
+}
+
+function generateCertificate() {
+    alert('Sertifikat yuklanmoqda...');
+}
+
+function enableOfflineMode() {
+    alert('Offline rejim (Demo)');
+}
+
+function syncData() {
+    alert('Cloud sync (Demo)');
+}
+
+function loadNews() {
+    const news = ['Mentor Platform endi 12 tilda', '10 000+ foydalanuvchi'];
+    setInterval(() => {
+        document.getElementById('newsTicker').innerHTML = `📰 ${news[Math.floor(Math.random() * news.length)]}`;
+    }, 5000);
+}
+
+// Boshlash
+showHome();
+loadNews();
+</script>
+
+</body>
+</html>
